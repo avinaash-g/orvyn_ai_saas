@@ -13,19 +13,19 @@ import { agentLimiter } from '../middlewares/rateLimit.js';
 
 const agentRouter = express.Router();
 
-// POST: Start Content Studio Agent Run
+
 agentRouter.post('/content/run-content', agentLimiter, auth, runContentAgent);
 
-// POST: Start Codebase Auditor & Security Patch Agent Run
+
 agentRouter.post('/audit/run', agentLimiter, auth, runCodeAuditAgent);
 
-// GET: Status Polling — Unified across all agent run types (content_studio, code_auditor, career_copilot)
+
 agentRouter.get('/content/status/:runId', auth, getRunStatus);
 
-// POST: Human-in-the-loop approval
+
 agentRouter.post('/content/approve-run', auth, approveRun);
 
-// POST: Career Copilot Run
+
 agentRouter.post('/career/run', agentLimiter, auth, uploadResume.single('resume'), async (req, res) => {
   try {
     const userId = req.userId;
@@ -56,7 +56,7 @@ agentRouter.post('/career/run', agentLimiter, auth, uploadResume.single('resume'
   }
 });
 
-// GET: Career Job Matches
+
 agentRouter.get('/career/matches', auth, async (req, res) => {
   try {
     const userId = req.userId;

@@ -7,8 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const uploadDir = path.join(__dirname, '../uploads');
-
-// Auto-create directory if it doesn't exist
+ 
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
@@ -18,23 +17,13 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    // Sanitize filename to avoid whitespace/special character issues
+     
     const cleanName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
     cb(null, `${Date.now()}-${cleanName}`);
   }
 });
 
-/**
- * Previously a single `upload` instance was used for every route (images
- * AND resumes) with no fileSize limit and no mimetype check at all — any
- * authenticated user could upload an arbitrarily large file of any type
- * (executables, archives, etc.) to disk. That's a disk-exhaustion / DoS
- * vector and a stored-file risk on a "production grade" server.
- *
- * Two purpose-specific instances now enforce both a size ceiling and an
- * allowed mimetype list at the multer layer, before the file ever touches
- * disk in full.
- */
+ 
 
 const IMAGE_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const PDF_MIME_TYPES = new Set(['application/pdf']);
@@ -58,6 +47,5 @@ export const uploadResume = multer({
   fileFilter: makeFileFilter(PDF_MIME_TYPES, 'PDF')
 });
 
-// Kept for any code path that genuinely needs an unrestricted instance —
-// intentionally NOT exported as the default choice for new routes.
+// Kept for any code path that genuinely needs an unrestricted instance 
 export const upload = multer({ storage, limits: { fileSize: 8 * 1024 * 1024 } });

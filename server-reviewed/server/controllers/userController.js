@@ -117,7 +117,7 @@ export const upgradeUserPlan = async (req, res) => {
       }
     });
 
-    // 2. Safe asynchronous audit log (never fails the response)
+
     await logAttempt('applied', upgradeSource);
 
     console.log(`🎉 [Subscription] User ${userId} updated to plan: ${normalizedPlan}`);

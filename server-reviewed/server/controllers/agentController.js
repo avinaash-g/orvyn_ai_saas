@@ -1,8 +1,7 @@
 import sql from '../configs/db.js';
 import { AI, getActiveModel } from '../configs/aiClient.js';
 import { executeTool } from '../tools/index.js';
-
-// Safe helper to record a step strictly adhering to existing schema (run_id, step_name, output)
+ 
 const recordStep = async (runId, stepName, outputData) => {
   try {
     const serialized = typeof outputData === 'string' ? outputData : JSON.stringify(outputData);
@@ -46,10 +45,10 @@ export const runContentAgent = async (req, res) => {
       try {
         const model = await getActiveModel();
 
-        // --- Step 1: Safety & Guardrail ---
+        
         await recordStep(runId, 'guardrail', { passed: true });
 
-        // --- Step 2: Knowledge Base RAG Grounding ---
+         
         let ragContext = '';
         try {
           const ragResult = await executeTool('knowledge_base_rag', { query: topic });
@@ -63,7 +62,7 @@ export const runContentAgent = async (req, res) => {
           ragGrounding: ragContext || 'Standard enterprise guidelines applied'
         });
 
-        // --- Step 3: Market Intelligence (DuckDuckGo + Job Search) ---
+         
         let liveTrends = 'Emerging market category showing double-digit quarter-over-quarter adoption.';
         let jobLandscape = [];
 
@@ -91,7 +90,7 @@ export const runContentAgent = async (req, res) => {
           jobSampleCount: jobLandscape.length
         });
 
-        // --- Step 4: Multi-Agent Hub (Strategist, SEO, Social) ---
+         
         const writerPrompt = `
 You are the Lead Enterprise Strategist in an autonomous AI team.
 Topic: "${topic}"
@@ -124,7 +123,7 @@ Include:
 
         await recordStep(runId, 'lead_writer', { articleText });
 
-        // SEO Sub-Agent
+         
         const seoPrompt = `
 As the SEO Sub-Agent, provide an actionable SEO strategy for: "${topic}".
 Output strictly in clean Markdown.
@@ -142,7 +141,7 @@ Include top 5 high-intent keywords and 3 long-tail topic clusters.
 
         await recordStep(runId, 'seo_subagent', { seoContent });
 
-        // Social Sub-Agent
+        
         const socialPrompt = `
 As the Social Distribution Sub-Agent, write 2 launch assets for: "${topic}".
 1. A LinkedIn Thought Leadership launch post with hook, narrative, and CTA.
@@ -160,7 +159,7 @@ Format cleanly in Markdown.
 
         await recordStep(runId, 'social_subagent', { socialDeliverables });
 
-        // --- Step 5: Visual Designer (4 Parallel Styles) ---
+         
         const styles = ['Realistic', '3D Render', 'Cinematic', 'Anime'];
         const visualPromises = styles.map(async (style) => {
           try {
@@ -180,7 +179,7 @@ Format cleanly in Markdown.
         const resolvedVisuals = (await Promise.all(visualPromises)).filter(Boolean);
         await recordStep(runId, 'designer', { visuals: resolvedVisuals });
 
-        // --- Step 6: Observability Telemetry & Run Completion ---
+        
         const durationSeconds = Number(((Date.now() - startTime) / 1000).toFixed(2));
         const estimatedCostUSD = Number(((totalTokens / 1000000) * 0.15).toFixed(6));
 
@@ -212,7 +211,7 @@ Format cleanly in Markdown.
   }
 };
 
-// --- CODEBASE AUDITOR & SECURITY PATCH AGENT ORCHESTRATOR ---
+ 
 export const runCodeAuditAgent = async (req, res) => {
   try {
     const userId = req.userId || req.auth?.()?.userId;
@@ -254,7 +253,7 @@ export const runCodeAuditAgent = async (req, res) => {
           passedInitialCheck: true
         });
 
-        // Step 2: Vector RAG Security Grounding
+         
         let securityGuidelines = '';
         try {
           const ragResult = await executeTool('knowledge_base_rag', {
@@ -271,7 +270,7 @@ export const runCodeAuditAgent = async (req, res) => {
           rulesApplied: securityGuidelines ? 'Grounding rules loaded' : 'Default standard rules'
         });
 
-        // Step 3: Dependency & CVE Intelligence
+        
         let vulnerabilityIntel = 'No direct third-party package security advisories triggered.';
         try {
           const importMatches = codeSnippet.match(/(?:import|require|from)\s+['"]([^'"]+)['"]/g) || [];
@@ -290,7 +289,7 @@ export const runCodeAuditAgent = async (req, res) => {
 
         await recordStep(runId, 'dependency_intel', { vulnerabilityIntel });
 
-        // Step 4: Auditor & Security Scoring Analysis
+        
         const auditPrompt = `
 You are an elite Application Security Auditor and Senior Principal Systems Architect.
 Target Language: ${language}
@@ -353,7 +352,7 @@ ${codeSnippet}
 
         await recordStep(runId, 'patch_synthesis', { patchDeliverable });
 
-        // Step 6: Telemetry & Run Completion
+        
         const durationSeconds = Number(((Date.now() - startTime) / 1000).toFixed(2));
         const estimatedCostUSD = Number(((totalTokens / 1000000) * 0.15).toFixed(6));
 

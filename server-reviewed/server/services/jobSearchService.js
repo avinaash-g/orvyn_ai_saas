@@ -1,16 +1,7 @@
 import axios from 'axios';
 import { withRetry } from '../utils/retryHandler.js';
 
-/**
- * REAL job search using Remotive's public API (https://remotive.com/api/remote-jobs)
- * — free, no API key required, returns actual live remote job listings.
- * Replaces the previous version, which returned 3 hardcoded fake job objects on
- * every call regardless of the search term.
- *
- * If you have a paid provider (LinkedIn, Indeed, Adzuna, etc.) swap the axios call
- * below for that provider's endpoint — the shape returned by this function is what
- * the rest of the app (career agent, job_search tool) depends on, so keep that stable.
- */
+ 
 export const searchTechJobsService = async (targetRole = 'Full Stack Developer') => {
   const role = targetRole?.trim() || 'Full Stack Developer';
 
@@ -43,7 +34,7 @@ export const searchTechJobsService = async (targetRole = 'Full Stack Developer')
     );
   } catch (err) {
     console.warn(`[jobSearchService] Live search failed or found nothing, using minimal fallback: ${err.message}`);
-    // Transparent, clearly-labeled fallback — not silently pretending these are live.
+
     return {
       success: true,
       targetRole: role,

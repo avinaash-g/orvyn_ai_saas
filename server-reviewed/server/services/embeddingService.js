@@ -1,20 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 
-/**
- * REAL RAG implementation.
- *
- * Architecture:
- *   Groq        -> LLM / content generation
- *   Gemini      -> embeddings
- *   Neon        -> PostgreSQL + pgvector
- *
- * Gemini Embedding 2:
- *   - 1536-dimensional vectors
- *   - Used for semantic search / RAG
- *
- * The vector dimension intentionally remains 1536 so it matches
- * the existing PostgreSQL VECTOR(1536) schema.
- */
+
 
 const embeddingClient = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY
@@ -23,13 +9,7 @@ const embeddingClient = new GoogleGenAI({
 const EMBEDDING_MODEL = 'gemini-embedding-2';
 const EMBEDDING_DIMENSIONS = 1536;
 
-/**
- * Generate an embedding for a knowledge-base document.
- *
- * Gemini Embedding 2 recommends this structure for documents:
- *
- * title: <title> | text: <content>
- */
+
 export const generateDocumentEmbedding = async (topic, content) => {
   const input = `title: ${topic} | text: ${String(content).slice(0, 8000)}`;
 
@@ -44,12 +24,7 @@ export const generateDocumentEmbedding = async (topic, content) => {
   return response.embeddings[0].values;
 };
 
-/**
- * Generate an embedding for a user's search/query.
- *
- * Gemini Embedding 2 recommends explicitly identifying
- * the task as a search query.
- */
+
 export const generateQueryEmbedding = async (query) => {
   const input = `task: search result | query: ${String(query).slice(0, 8000)}`;
 
@@ -64,23 +39,14 @@ export const generateQueryEmbedding = async (query) => {
   return response.embeddings[0].values;
 };
 
-/**
- * Backwards-compatible helper.
- *
- * Other parts of the application may already import
- * generateEmbedding(), so we keep this function available.
- *
- * By default it behaves as a query embedding.
- */
+
 export const generateEmbedding = async (text) => {
   return generateQueryEmbedding(text);
 };
 
 const toVectorLiteral = (embedding) => `[${embedding.join(',')}]`;
 
-/**
- * Insert knowledge into the vector database.
- */
+
 export const upsertKnowledge = async (
   sql,
   { topic, content, source = 'manual' }
@@ -128,9 +94,7 @@ export const retrieveRelevantContext = async (
       };
     }
 
-    /**
-     * Only return genuinely relevant matches.
-     */
+
     const RELEVANCE_THRESHOLD = 0.60;
 
     const relevant = rows.filter(
@@ -168,10 +132,7 @@ export const retrieveRelevantContext = async (
   }
 };
 
-/**
- * Retrieve the user's previous creations to maintain
- * consistency with their established style.
- */
+
 export const getUserStyleContext = async (sql, userId) => {
   try {
     const pastCreations = await sql`

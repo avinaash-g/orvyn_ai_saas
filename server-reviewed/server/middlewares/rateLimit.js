@@ -1,7 +1,7 @@
 import rateLimit from 'express-rate-limit';
 const buckets = new Map();
 
-// Periodic cleanup so the Map doesn't grow forever.
+
 const CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
 setInterval(() => {
   const now = Date.now();
@@ -43,23 +43,23 @@ export const createRateLimiter = ({ windowMs = 60_000, max = 60, message } = {})
   };
 };
 
-// General-purpose limiter for most routes.
+
 export const apiLimiter = createRateLimiter({
   windowMs: 60_000,
   max: 100,
   message: 'Too many requests. Please slow down.'
 });
 
-// Tighter limiter for endpoints that call an LLM / image-gen provider —
-// these cost real money per call and are the most attractive abuse target.
+
+
 export const aiLimiter = createRateLimiter({
   windowMs: 60_000,
   max: 12,
   message: 'AI generation rate limit reached. Please wait a minute and try again.'
 });
 
-// Stricter still for the heaviest, most expensive pipeline (multi-step
-// agent runs with several LLM + tool calls per request).
+
+
 export const agentLimiter = rateLimit({
   windowMs: 60 * 1000, 
   max: 30,             

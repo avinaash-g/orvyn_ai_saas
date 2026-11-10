@@ -2,15 +2,7 @@ import 'dotenv/config';
 import sql from '../configs/db.js';
 import { upsertKnowledge } from '../services/embeddingService.js';
 
-/**
- * Run with: node -r dotenv/config scripts/seedKnowledgeBase.js
- *
- * Replace these entries with real domain knowledge for YOUR product/campaigns —
- * product specs, past campaign performance notes, brand guidelines, competitor
- * research, whatever the content agent should ground its writing in. Three
- * placeholder rows are here purely to prove the retrieval pipeline works end to end;
- * they are not meant to be your actual production knowledge base.
- */
+
 const seedDocs = [
   {
     topic: 'AI content generation platforms',

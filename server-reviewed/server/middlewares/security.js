@@ -1,8 +1,4 @@
-/**
- * Minimal hand-rolled security headers — no `helmet` dependency, so it
- * doesn't add anything to package.json. Covers the headers that matter
- * most for a JSON API (as opposed to a page-serving app).
- */
+
 export const securityHeaders = (req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');

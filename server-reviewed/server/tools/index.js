@@ -6,7 +6,7 @@ import { retrieveRelevantContext } from '../services/embeddingService.js';
 import { searchTechJobsService } from '../services/jobSearchService.js';
 import { withRetry } from '../utils/retryHandler.js';
 
-// Configuration constants driven by environment with sensible defaults
+// Configuration 
 const CLIPDROP_API_ENDPOINT = process.env.CLIPDROP_API_ENDPOINT || 'https://clipdrop-api.co/text-to-image/v1';
 const FALLBACK_IMAGE_ENDPOINT = (process.env.FALLBACK_IMAGE_ENDPOINT || 'https://image.pollinations.ai/prompt').replace(/\/$/, '');
 const CLOUDINARY_CAMPAIGN_FOLDER = process.env.CLOUDINARY_CAMPAIGN_FOLDER || 'quick-ai-campaigns';
@@ -136,12 +136,12 @@ export const ToolRegistry = {
       const clipdropApiKey = (process.env.CLIPDROP_API_KEY || '').trim();
       let secureUrl = null;
 
-      // Stagger concurrent tool execution to avoid concurrent burst limits
+      
       if (AGENT_JITTER_MAX_MS > 0) {
         await new Promise((resolve) => setTimeout(resolve, Math.floor(Math.random() * AGENT_JITTER_MAX_MS)));
       }
 
-      // 1. Primary Engine: Clipdrop Text-to-Image (Multipart FormData)
+    
       if (clipdropApiKey) {
         try {
           console.log(`[Agent Image Tool] Requesting Clipdrop engine via ${CLIPDROP_API_ENDPOINT}...`);
@@ -185,7 +185,7 @@ export const ToolRegistry = {
         }
       }
 
-      // 2. Secondary Resilient Engine: Direct Fallback with Buffer Upload
+      
       try {
         console.log('[Agent Image Tool] Executing secondary fallback generation...');
         const randomSeed = Math.floor(Math.random() * 10000000);

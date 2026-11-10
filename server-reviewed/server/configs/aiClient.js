@@ -68,7 +68,7 @@ export const extractJSON = (rawText = '') => {
   try {
     return JSON.parse(cleaned);
   } catch {
-    // fallback brace parsing
+    
   }
 
   const openers = ['{', '['];

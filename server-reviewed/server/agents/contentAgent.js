@@ -49,7 +49,7 @@ export const runContentAgent = async (runId, userId, rawTopic) => {
     const activeModel = await getActiveModel();
     const telemetry = createTelemetryTracker(activeModel);
 
-    // 1. Guardrail Step
+    
     const guardResult = validateAndSanitizeInput(rawTopic);
     if (!guardResult.isValid) {
       await logStep('input_guardrail', { rawTopic }, { blocked: true, reason: guardResult.reason }, guardResult.reason);
@@ -58,7 +58,7 @@ export const runContentAgent = async (runId, userId, rawTopic) => {
     const topic = guardResult.sanitized;
     await logStep('input_guardrail', { rawTopic }, { passed: true, sanitized: topic }, 'Input validated and sanitized.');
 
-    // 2. Planner Step
+    
     let plan = DEFAULT_PLAN;
     try {
       const plannerCompletion = await withRetry(
@@ -86,7 +86,7 @@ export const runContentAgent = async (runId, userId, rawTopic) => {
     }
     await logStep('planner', { topic }, plan, 'Generated structured campaign plan (outline, tone, image style, keywords).');
 
-    // 3. Vector RAG Retrieval
+    
     const ragGuard = validateToolCall('knowledge_base_rag', { query: topic });
     let groundingContext = '';
     if (ragGuard.isValid) {
@@ -104,11 +104,11 @@ export const runContentAgent = async (runId, userId, rawTopic) => {
       groundingContext ? 'Retrieved grounded domain context via vector search.' : 'No sufficiently relevant knowledge_base entries found.'
     );
 
-    // 4. Memory Style Retrieval
+    
     const userMemory = await getUserStyleContext(sql, userId);
     await logStep('memory_retrieval', { userId }, { personalized: userMemory.hasMemory }, 'Loaded user profile style.');
 
-    // 5. SEO Sub-Agent
+    
     console.log(`[Content Agent #${runId}] Delegating to SEO Sub-Agent...`);
     let seoContent = '';
     try {
@@ -122,7 +122,7 @@ export const runContentAgent = async (runId, userId, rawTopic) => {
       await logStep('seo_subagent', { topic }, { seoContent, fallback: true }, 'SEO subagent fallback applied.');
     }
 
-    // 6. Principal Campaign Copywriter & Critic Loop
+    
     console.log(`[Content Agent #${runId}] Delegating to Principal Campaign Copywriter...`);
     let articleContent = '';
     let isApproved = false;
@@ -216,7 +216,7 @@ ${revisionCount > 0 ? `CRITIC FEEDBACK TO ADDRESS:\n${criticFeedback}` : ''}`;
       }
     }
 
-    // 7. Social Media Sub-Agent
+     
     console.log(`[Content Agent #${runId}] Delegating to Social Media Sub-Agent...`);
     let socialContent = '';
     try {
@@ -230,7 +230,7 @@ ${revisionCount > 0 ? `CRITIC FEEDBACK TO ADDRESS:\n${criticFeedback}` : ''}`;
       await logStep('social_subagent', { topic }, { socialContent, fallback: true }, 'Social subagent fallback applied.');
     }
 
-    // 8. Visual Asset Designer: 4 Distinct Themed Assets
+     
     console.log(`[Content Agent #${runId}] Synthesizing 4-Theme Visual Suite for "${topic}"...`);
 
     const visualStyles = [
@@ -277,7 +277,7 @@ ${revisionCount > 0 ? `CRITIC FEEDBACK TO ADDRESS:\n${criticFeedback}` : ''}`;
 
     await logStep('designer', { topic }, { visuals: generatedVisuals }, 'Synthesized 4 themed visual assets.');
 
-    // 9. Document Synthesis
+     
     const fullDeliverable = `${articleContent}
 
 ---
@@ -294,7 +294,7 @@ ${socialContent}`;
 
     await logStep('human_checkpoint', { length: fullDeliverable.length }, { status: 'ready' }, 'Deliverables aggregated.');
 
-    // 10. Observability & Telemetry Metrics
+     
     const metrics = telemetry.getMetrics();
     await logStep(
       'observability_telemetry',
@@ -303,7 +303,7 @@ ${socialContent}`;
       `Tokens: ${metrics.totalTokens || 0} | Latency: ${metrics.durationSeconds || 0}s | Cost: $${metrics.estimatedCostUSD || 0}`
     );
 
-    // Save final creation output for the user's creations list
+     
     try {
       await sql`
         INSERT INTO creations (user_id, prompt, content, type, publish)
@@ -313,7 +313,7 @@ ${socialContent}`;
       console.log(`[Creation DB Notice]: ${saveErr.message}`);
     }
 
-    // Mark agent run completed (safely handles TEXT, JSON, and JSONB schemas)
+     
     try {
       await sql`
         UPDATE agent_runs

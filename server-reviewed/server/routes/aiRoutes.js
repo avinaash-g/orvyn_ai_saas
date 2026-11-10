@@ -16,7 +16,7 @@ aiRouter.post('/extension-run', async (req, res) => {
   try {
     const { prompt, tool, imageUrl } = req.body;
 
-    // 1. Resolve logged-in Clerk user ID (or fallback to active DB user)
+
     const authData = getAuth(req);
     let userId = authData?.userId;
 
@@ -30,13 +30,13 @@ aiRouter.post('/extension-run', async (req, res) => {
       userId = existingUser?.[0]?.user_id || 'user_companion_guest';
     }
 
-    // 2. Attach context for controllers
+
     req.userId = userId;
     req.plan = 'premium';
     req.free_usage = 0;
     req.creationSource = 'extension';
 
-    // 3. Right-Click Image Background Removal
+
     if (tool === 'remove-bg') {
       if (!imageUrl) {
         return res.status(400).json({ success: false, message: 'Image URL is required.' });
@@ -59,12 +59,12 @@ aiRouter.post('/extension-run', async (req, res) => {
       return res.json({ success: true, content: secureUrl });
     }
 
-    // 4. Text & Code Generations require a prompt
+
     if (!prompt || !String(prompt).trim()) {
       return res.status(400).json({ success: false, message: 'Prompt is required.' });
     }
 
-    // 5. ATS Keyword Optimization Engine
+
     if (tool === 'ats-keywords') {
       const jobDescription = String(prompt).trim();
       const systemPrompt = `You are an elite Applicant Tracking System (ATS) optimization specialist.
@@ -105,7 +105,7 @@ Format your response strictly in clean Markdown with the following sections:
       return res.json({ success: true, content });
     }
 
-    // 6. GitHub README Architect
+
     if (tool === 'readme') {
       const { projectName, description, techStack } = req.body;
       req.body.projectName = projectName || 'Active Repository';
@@ -115,7 +115,7 @@ Format your response strictly in clean Markdown with the following sections:
       return generateReadme(req, res);
     }
 
-    // 7. Developer & Content Studio Tools
+
     if (tool === 'audit') {
       return generateCode(req, res);
     } else if (tool === 'image') {

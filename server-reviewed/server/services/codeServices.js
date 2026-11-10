@@ -19,7 +19,7 @@ export const generateCodeService = async (prompt, language = 'JavaScript') => {
 
   const raw = response.choices?.[0]?.message?.content || '';
 
-  // Dynamically strip any surrounding markdown code fences without mutating internal line breaks
+
   const cleaned = raw
     .replace(/^```[\w-]*\r?\n/, '')
     .replace(/\r?\n```\s*$/, '')

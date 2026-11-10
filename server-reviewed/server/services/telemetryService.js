@@ -25,9 +25,7 @@ export const createTelemetryTracker = (model = 'unknown') => {
   const getMetrics = () => {
     const durationSeconds = Number(((Date.now() - startedAt) / 1000).toFixed(2));
 
-    // Real cost calculation from actual token usage against Groq's per-model pricing,
-    // instead of the previous hardcoded `estimatedCostUSD: 0`. Pricing is approximate —
-    // see the note in configs/aiClient.js — but this now reflects actual usage, not a stub.
+
     const estimatedCostUSD = Number(
       ((promptTokens / 1_000_000) * pricing.input + (completionTokens / 1_000_000) * pricing.output).toFixed(6)
     );
