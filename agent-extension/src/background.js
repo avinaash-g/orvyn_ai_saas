@@ -1,11 +1,11 @@
 /*global chrome*/
 
-// Configure side panel behavior to open on action icon click
+
 chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
   .catch((error) => console.error("[SidePanel Init Error]:", error));
 
-// Register context menus for text selection AND images
+
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: "orvynai-analyze",
@@ -20,9 +20,9 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-// Handle Context Menu Clicks
+
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  // Text selection -> open side panel
+
   if (info.menuItemId === "orvynai-analyze" && info.selectionText) {
     chrome.storage.local.set({ activeContextPrompt: info.selectionText }, () => {
       if (tab?.windowId) {
@@ -33,7 +33,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     });
   }
 
-  // Right-click Image -> trigger background removal in content script
+
   if (info.menuItemId === "orvynai-remove-bg" && info.srcUrl) {
     if (tab?.id) {
       chrome.tabs.sendMessage(tab.id, {
@@ -44,7 +44,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   }
 });
 
-// Listen for keyboard command shortcuts (Alt + O)
+
 chrome.commands.onCommand.addListener((command) => {
   if (command === "trigger_agent") {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -55,7 +55,7 @@ chrome.commands.onCommand.addListener((command) => {
   }
 });
 
-// Helper: Retrieve Clerk session token from local development frontend
+
 async function getClerkToken() {
   return new Promise((resolve) => {
     chrome.cookies.get(
@@ -67,7 +67,7 @@ async function getClerkToken() {
   });
 }
 
-// Single, unified runtime message router
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.type === "OPEN_AGENT_TOOL") {
     chrome.storage.local.set({ activeContextPrompt: request.text }, () => {
@@ -127,6 +127,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       }
     })();
 
-    return true; // Keep message channel open for async sendResponse
+    return true; 
   }
 });

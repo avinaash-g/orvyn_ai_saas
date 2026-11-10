@@ -1,6 +1,6 @@
 /*global chrome*/
 
-// 1. Establish isolated Shadow Root container
+
 let hostElement = document.getElementById("orvynai-companion-host");
 if (!hostElement) {
   hostElement = document.createElement("div");
@@ -15,7 +15,7 @@ let activePanel = null;
 let currentSelection = "";
 let lastFocusedInput = null;
 
-// Track active inputs on host webpage for direct insertion
+
 document.addEventListener("focusin", (e) => {
   const target = e.target;
   if (
@@ -236,7 +236,7 @@ function detectContentType(text) {
   return codeIndicators.filter((r) => r.test(trimmed)).length >= 2 ? "audit" : "summarize";
 }
 
-// GitHub Repo context helper
+
 function getGitHubRepoContext() {
   if (window.location.hostname !== "github.com") return null;
   const pathParts = window.location.pathname.split("/").filter(Boolean);
@@ -256,7 +256,7 @@ function getGitHubRepoContext() {
   return { repoName, description, languages };
 }
 
-// Job posting context helper (LinkedIn, Indeed, etc.)
+
 function getJobPostingContext() {
   const host = window.location.hostname;
   let jobText = "";
@@ -280,7 +280,7 @@ function getJobPostingContext() {
   return null;
 }
 
-// Injects contextual page pills (GitHub README or ATS Optimizer)
+
 function checkAndInjectContextPills() {
   const repoData = getGitHubRepoContext();
   if (repoData && !shadowRoot.getElementById("orvynai-context-pill")) {
@@ -313,7 +313,7 @@ function checkAndInjectContextPills() {
 
 checkAndInjectContextPills();
 
-// Highlight selection listener
+
 document.addEventListener("mouseup", (event) => {
   const selectedText = window.getSelection().toString().trim();
   const existingBubble = shadowRoot.getElementById("orvynai-floating-trigger");
@@ -345,7 +345,7 @@ document.addEventListener("mouseup", (event) => {
   shadowRoot.appendChild(bubble);
 });
 
-// Runtime message listener for keyboard commands and image bg removal
+
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.type === "TRIGGER_PANEL_KEYBOARD") {
     const text = window.getSelection().toString().trim();
@@ -439,7 +439,7 @@ function openOrvynAIPanel(initialText, forcedTool = null) {
 
   panel.addEventListener("mousedown", (e) => e.stopPropagation());
 
-  // Draggable physics
+
   const dragHandle = panel.querySelector("#panel-drag-handle");
   let isDragging = false;
   let offsetX = 0;
@@ -490,7 +490,7 @@ function openOrvynAIPanel(initialText, forcedTool = null) {
     activePanel = null;
   });
 
-  // Action Bar with Copy, Download .md, and Input Injection
+
   const renderActionBar = (rawText) => {
     actionBarSlot.innerHTML = "";
     if (!rawText) return;
