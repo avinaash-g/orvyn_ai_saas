@@ -24,7 +24,7 @@ const ExecutionPipeline = ({
 
   return (
     <section className="bg-white border border-[#E7DFD6] rounded-2xl p-6 relative overflow-hidden shadow-sm space-y-6">
-      {/* Top Gradient Progress Line */}
+      
       <div className="absolute top-0 left-0 right-0 h-1 bg-[#E7DFD6]">
         <div
           className="h-full bg-gradient-to-r from-[#6B2FA0] via-[#16835D] to-[#A66A13] transition-all duration-500 ease-out"
@@ -67,7 +67,7 @@ const ExecutionPipeline = ({
         </div>
       </div>
 
-      {/* Sequential Steps Checklist */}
+      
       <div className="space-y-3 relative">
         {steps.map((step, index) => {
           let status = 'pending';
@@ -95,7 +95,7 @@ const ExecutionPipeline = ({
                   : 'bg-[#FFFCF9] border-[#E7DFD6]'
               }`}
             >
-              {/* Node Indicator */}
+              
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-mono text-xs font-bold ${
                   status === 'completed'
@@ -118,7 +118,7 @@ const ExecutionPipeline = ({
                 )}
               </div>
 
-              {/* Step Info */}
+              
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <strong className="text-sm font-semibold text-[#25232A]">{step.title}</strong>
@@ -139,7 +139,7 @@ const ExecutionPipeline = ({
                 <p className="text-xs text-[#77727D] mt-1 leading-relaxed">{step.desc}</p>
               </div>
 
-              {/* Connector line between steps */}
+              
               {!isLast && (
                 <div
                   className={`absolute left-[31px] top-[52px] w-0.5 h-[14px] transition-colors duration-300 ${
@@ -156,7 +156,7 @@ const ExecutionPipeline = ({
         })}
       </div>
 
-      {/* Observability Telemetry Strip */}
+      
       {telemetry && (
         <div className="pt-4 border-t border-[#E7DFD6] flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-[#77727D]">
           <span className="flex items-center gap-1.5 text-[#25232A]">

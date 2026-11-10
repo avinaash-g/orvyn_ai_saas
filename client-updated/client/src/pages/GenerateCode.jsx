@@ -133,7 +133,7 @@ const GenerateCode = () => {
           </div>
         </header>
 
-        {/* Prompt bar */}
+        
         <form onSubmit={handleGenerate} className="panel panel-body flex flex-col gap-2 md:flex-row">
           <input
             type="text"
@@ -152,7 +152,7 @@ const GenerateCode = () => {
           </button>
         </form>
 
-        {/* Output */}
+        
         {generatedCode && (
           <section className="panel">
             <div className="panel-head">

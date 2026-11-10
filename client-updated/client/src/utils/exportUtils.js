@@ -1,4 +1,3 @@
-// Phase 12: Production Multi-Format Export Toolkit
 
 export const copyToClipboard = async (text) => {
   try {

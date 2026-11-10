@@ -7,7 +7,7 @@ export function useAgentStream(runId, token) {
   useEffect(() => {
     if (!runId || !token) return;
 
-    // Use EventSourcePolyfill or query parameter token for SSE authentication
+
     const eventSource = new EventSource(`${import.meta.env.VITE_BASE_URL}/api/agents/content/stream/${runId}?token=${token}`);
 
     eventSource.onmessage = (event) => {

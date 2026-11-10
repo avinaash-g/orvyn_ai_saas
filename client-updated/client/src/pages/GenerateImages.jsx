@@ -86,7 +86,7 @@ const GenerateImages = () => {
         </header>
 
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
-          {/* Config */}
+          
           <form onSubmit={handleGenerate} className="panel">
             <div className="panel-head">
               <div>
@@ -142,7 +142,7 @@ const GenerateImages = () => {
             </div>
           </form>
 
-          {/* Output */}
+          
           <section className="panel flex min-h-[460px] flex-col">
             <div className="panel-head">
               <h2 className="panel-title"><ImageIcon size={15} /> Output Canvas</h2>

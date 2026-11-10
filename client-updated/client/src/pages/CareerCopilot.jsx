@@ -161,7 +161,7 @@ export default function CareerCopilot() {
           </div>
         </header>
 
-        {/* Input form */}
+        
         <form onSubmit={handleStartCareerAgent} className="panel panel-body">
           <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[1fr_1fr_auto]">
             <div className="field">
@@ -222,7 +222,7 @@ export default function CareerCopilot() {
           />
         )}
 
-        {/* Extracted profile */}
+        
         {parsingStep?.output && (
           <section className="panel panel-body !border-l-[3px] !border-l-mint">
             <h3 className="panel-title mb-2"><Award size={15} className="!text-mint" /> Extracted candidate profile</h3>
@@ -235,7 +235,7 @@ export default function CareerCopilot() {
           </section>
         )}
 
-        {/* Matches */}
+        
         {jobMatches.length > 0 && (
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between">

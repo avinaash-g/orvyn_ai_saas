@@ -92,7 +92,7 @@ const GenerateReadme = () => {
           </div>
         </header>
 
-        {/* Form */}
+        
         <section className="panel">
           <div className="panel-head">
             <div>
@@ -181,7 +181,7 @@ const GenerateReadme = () => {
           </form>
         </section>
 
-        {/* Output */}
+        
         {generatedReadme && (
           <section className="panel">
             <div className="panel-head">

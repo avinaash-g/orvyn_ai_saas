@@ -1,78 +1,8 @@
-// import { useEffect, useState } from "react";
-// import { useLocation } from "react-router-dom";
-// import { Sun, Moon, ChevronRight } from "lucide-react";
-// import { UserButton } from '@clerk/clerk-react';
-
-// const routeTitles = {
-//   "/ai": "Dashboard",
-//   "/ai/community": "Community Showcase",
-//   "/ai/agent-workspace": "Agent Workspace",
-//   "/ai/career-copilot": "Career Copilot",
-//   "/ai/code-auditor": "Code Auditor",
-//   "/ai/write-article": "Article Writer",
-//   "/ai/blog-titles": "Headline Generator",
-//   "/ai/generate-images": "Image Studio",
-//   "/ai/generate-code": "Code Generator",
-//   "/ai/generate-readme": "README Architect",
-//   "/ai/review-resume": "Resume Review",
-//   "/ai/remove-background": "Background Eraser",
-//   "/ai/remove-object": "Object Remover"
-// };
-
-// const Navbar = () => {
-//   const location = useLocation();
-//   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
-
-//   const currentTitle = routeTitles[location.pathname] || "Workspace";
-
-//   useEffect(() => {
-//     if (theme === 'dark') {
-//       document.documentElement.classList.add('dark');
-//       document.documentElement.classList.remove('light');
-//     } else {
-//       document.documentElement.classList.add('light');
-//       document.documentElement.classList.remove('dark');
-//     }
-//     localStorage.setItem('theme', theme);
-//   }, [theme]);
-
-//   const toggleTheme = () => {
-//     setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
-//   };
-
-//   return (
-//     <header className="sticky top-0 z-20 w-full h-14 bg-white/90 backdrop-blur-md border-b border-[#E7DFD6] flex items-center justify-between px-6 transition-colors">
-//       <div className="flex items-center gap-2 text-xs font-mono text-[#77727D]">
-//         <span className="font-semibold text-[#25232A]">OrvynAI</span>
-//         <ChevronRight size={13} className="opacity-40" />
-//         <span className="text-[#25232A] font-sans font-medium text-xs sm:text-sm">{currentTitle}</span>
-//       </div>
-
-//       <div className="flex items-center gap-3">
-//         <button
-//           onClick={toggleTheme}
-//           type="button"
-//           aria-label="Toggle color theme"
-//           className="p-1.5 rounded-lg border border-[#E7DFD6] bg-[#FFFCF9] hover:bg-[#F5F1ED] text-[#77727D] hover:text-[#25232A] transition cursor-pointer"
-//         >
-//           {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-//         </button>
-
-//         <div className="flex items-center pl-2 border-l border-[#E7DFD6]">
-//           <UserButton afterSignOutUrl="/" />
-//         </div>
-//       </div>
-//     </header>
-//   );
-// };
-
-// export default Navbar;
-
 import { useLocation } from "react-router-dom";
 import { Menu, X, ChevronRight } from "lucide-react";
 import { UserButton } from "@clerk/clerk-react";
 
-// Same accent colours as the sidebar group headings
+
 const TONES = {
   primary: { text: "text-primary", dot: "bg-primary" },
   mint: { text: "text-mint", dot: "bg-mint" },

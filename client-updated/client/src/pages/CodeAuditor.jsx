@@ -138,7 +138,7 @@ const CodeAuditor = () => {
           </div>
         </header>
 
-        {/* Source input */}
+        
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title"><Code2 size={15} /> Source Code Input</h2>
@@ -189,7 +189,7 @@ const CodeAuditor = () => {
           />
         )}
 
-        {/* Results */}
+        
         {result && (
           <section className="panel">
             <div className="panel-head">

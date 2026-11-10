@@ -91,7 +91,7 @@ const BlogTitles = () => {
         </header>
 
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
-          {/* Form */}
+          
           <form onSubmit={handleGenerate} className="panel">
             <div className="panel-head">
               <div>
@@ -158,7 +158,7 @@ const BlogTitles = () => {
             </div>
           </form>
 
-          {/* Results */}
+          
           <section className="panel flex min-h-[460px] flex-col">
             <div className="panel-head">
               <div>

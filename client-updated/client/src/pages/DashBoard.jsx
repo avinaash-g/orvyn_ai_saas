@@ -138,7 +138,7 @@ const Dashboard = () => {
   return (
     <div className="saas-page page-scroll">
       <div className="page-wrap">
-        {/* Stats */}
+        
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="saas-card flex items-center justify-between p-4">
             <div>
@@ -161,7 +161,7 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Quick links */}
+        
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {QUICK_LINKS.map(({ to, title, sub, icon: Icon, tone }) => (
             <Link key={to} to={to} className="saas-card group flex items-center justify-between gap-2 p-3 !no-underline">
@@ -179,7 +179,7 @@ const Dashboard = () => {
           ))}
         </div>
 
-        {/* History */}
+        
         <section className="panel">
           <div className="panel-head">
             <div>

@@ -5,7 +5,7 @@ const Footer = () => {
     <footer className="bg-white border-t border-[#E7DFD6] py-12 px-6 lg:px-8 text-[#25232A]">
       <div className="max-w-7xl mx-auto space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Brand */}
+          
           <div className="space-y-4 md:col-span-1">
             <Link to="/" className="group flex items-center gap-2.5" aria-label="OrvynAI Home">
               <div className="w-8 h-8 rounded-lg bg-[#FFFCF9] border border-[#6B2FA0]/40 flex items-center justify-center shadow-sm">
@@ -23,7 +23,7 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Autonomous Agents */}
+          
           <div className="space-y-3">
             <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#6B2FA0]">Autonomous Agents</h4>
             <div className="flex flex-col space-y-2 text-xs text-[#77727D]">
@@ -33,7 +33,7 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Dev & Creative Tools */}
+          
           <div className="space-y-3">
             <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#16835D]">Engineering & Vision</h4>
             <div className="flex flex-col space-y-2 text-xs text-[#77727D]">
@@ -44,7 +44,7 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Platform */}
+          
           <div className="space-y-3">
             <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#25232A]">Platform</h4>
             <div className="flex flex-col space-y-2 text-xs text-[#77727D]">

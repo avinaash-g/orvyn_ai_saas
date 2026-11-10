@@ -159,7 +159,7 @@ const AgentWorkspace = () => {
     <div className="saas-page flex h-full flex-col overflow-hidden">
       <div className="page-scroll flex-1">
         <div className="page-wrap">
-          {/* Header */}
+          
           <header className="page-header">
             <div className="page-icon"><Sparkles size={18} /></div>
             <div>
@@ -193,7 +193,7 @@ const AgentWorkspace = () => {
 
           {hasStarted && (
             <>
-              {/* Visual deliverables */}
+              
               <section className="panel">
                 <div className="panel-head">
                   <h2 className="panel-title"><ImageIcon size={15} /> Themed Visual Assets</h2>
@@ -239,7 +239,7 @@ const AgentWorkspace = () => {
                 </div>
               </section>
 
-              {/* Strategy document */}
+              
               <section className="panel">
                 <div className="panel-head">
                   <h2 className="panel-title"><Layout size={15} /> Campaign Strategy & Document</h2>
@@ -289,7 +289,7 @@ const AgentWorkspace = () => {
         </div>
       </div>
 
-      {/* Persistent bottom execution bar */}
+      
       <div className="command-bar">
         <form onSubmit={handleRunAgent} className="mx-auto flex max-w-[1180px] items-center gap-2">
           <input
