@@ -21,16 +21,14 @@ import {
   Check,
   Loader2
 } from 'lucide-react';
+import ExtensionSection from '../components/ExtensionSection';
 import { useUser, UserButton, SignInButton, PricingTable } from '@clerk/clerk-react';
-
-/* ------------------------------------------------------------------ */
-/* Data                                                                */
-/* ------------------------------------------------------------------ */
 
 const NAV = [
   { label: 'Features', href: '#features' },
   { label: 'How it works', href: '#how-it-works' },
-  { label: 'Pricing', href: '#pricing' }
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Extension', href: '#extension' }
 ];
 
 const STATS = [
@@ -47,7 +45,6 @@ const PIPELINE = [
   { label: 'Verify', desc: 'Quality gate', icon: CheckCircle2 }
 ];
 
-// Tone colours match the sidebar groups
 const TONE = {
   primary: 'border-primary/15 bg-primary-light text-primary',
   mint: 'border-mint/20 bg-mint-light text-mint',
@@ -80,11 +77,6 @@ const clerkAppearance = {
   }
 };
 
-/* ------------------------------------------------------------------ */
-/* Small building blocks                                               */
-/* ------------------------------------------------------------------ */
-
-// Fades/slides its children in the first time they scroll into view.
 function Reveal({ children, delay = 0, className = '' }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
@@ -144,7 +136,6 @@ function SectionHeading({ eyebrow, title, sub }) {
   );
 }
 
-// Decorative product mock-up for the hero (reuses the real pipeline styles)
 function ProductPreview() {
   const steps = [
     { t: 'Safety & Guardrails', d: 'Input validated, content checks passed', s: 'completed' },
@@ -197,10 +188,6 @@ function ProductPreview() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
-
 export default function Home() {
   const { isSignedIn } = useUser();
   const navigate = useNavigate();
@@ -214,7 +201,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-canvas text-heading">
-      
       <header
         className={`sticky top-0 z-40 w-full border-b transition-all duration-300 ${
           scrolled ? 'border-border bg-surface/80 shadow-xs backdrop-blur-xl' : 'border-transparent bg-transparent'
@@ -257,7 +243,6 @@ export default function Home() {
         </div>
       </header>
 
-      
       <section className="relative overflow-hidden">
         <div className="hero-glow absolute inset-0" />
         <div className="absolute inset-0 [background-image:linear-gradient(to_right,rgba(231,223,214,0.55)_1px,transparent_1px),linear-gradient(to_bottom,rgba(231,223,214,0.55)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)] [-webkit-mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
@@ -301,7 +286,6 @@ export default function Home() {
         </div>
       </section>
 
-      
       <section className="mx-auto max-w-4xl px-5 pb-20 pt-16">
         <Reveal>
           <div className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
@@ -315,7 +299,6 @@ export default function Home() {
         </Reveal>
       </section>
 
-      
       <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-20">
         <SectionHeading
           eyebrow="How it works"
@@ -344,7 +327,6 @@ export default function Home() {
         </div>
       </section>
 
-      
       <section id="features" className="mx-auto max-w-6xl scroll-mt-20 border-t border-border px-5 py-20">
         <SectionHeading
           eyebrow="Features"
@@ -381,7 +363,6 @@ export default function Home() {
         </div>
       </section>
 
-      
       <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 border-t border-border px-5 py-20">
         <SectionHeading
           eyebrow="Pricing"
@@ -394,7 +375,8 @@ export default function Home() {
         </Reveal>
       </section>
 
-      
+      <ExtensionSection />
+
       <section className="px-5 pb-20">
         <Reveal className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary-active px-6 py-14 text-center shadow-lg">
           <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
@@ -414,7 +396,6 @@ export default function Home() {
         </Reveal>
       </section>
 
-      
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-5 py-8 sm:flex-row">
           <Logo />
