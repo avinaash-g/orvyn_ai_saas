@@ -118,15 +118,6 @@ export const generateCode = async (req, res) => {
       VALUES (${userId}, ${prompt + ` (${language})`}, ${content}, 'code', true, ${source})
     `;
 
-    try {
-      await sql`
-        INSERT INTO creations (user_id, prompt, content, type, publish)
-        VALUES (${userId}, ${prompt + ` (${language})`}, ${content}, 'code', true)
-      `;
-    } catch (saveErr) {
-      console.log(`[Creations Save Warning]: ${saveErr.message}`);
-    }
-
     if (plan !== 'premium') await incrementFreeUsage(userId, freeUsage);
     return res.json({ success: true, content });
   } catch (error) {
@@ -134,7 +125,6 @@ export const generateCode = async (req, res) => {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
-
 export const generateReadme = async (req, res) => {
   try {
     const userId = getUserId(req);

@@ -1,5 +1,3 @@
-
-
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -18,7 +16,8 @@ const app = express();
 
 await connectCloudinary();
 
-if (process.env.TRUST_PROXY === '1') {
+// Required behind AWS ALB (ECS Express Mode) so rate limiting & IPs resolve accurately
+if (process.env.TRUST_PROXY === '1' || process.env.NODE_ENV === 'production') {
   app.set('trust proxy', 1);
 }
 
@@ -32,7 +31,7 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,ht
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.includes(origin) || origin.startsWith('chrome-extension://')) {
       return callback(null, true);
     }
     return callback(new Error(`CORS: origin "${origin}" is not allowed.`));
@@ -43,16 +42,14 @@ app.use(cors({
 app.use(express.json({ limit: '512kb' }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
-app.use(clerkMiddleware({
-  publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
-  secretKey: process.env.CLERK_SECRET_KEY
-}));
-
-app.use(apiLimiter);
-
+// Unauthenticated, non-rate-limited health endpoints for AWS ALB target checks
 app.get('/', (req, res) => res.send('🚀 Agentic AI Server is Live...'));
 
-app.get('/health', async (req, res) => {
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', service: 'orvynai-api', uptimeSec: Math.floor(process.uptime()) });
+});
+
+app.get('/health/db', async (req, res) => {
   try {
     await sql`SELECT 1`;
     res.json({ success: true, status: 'ok', db: 'connected', uptimeSec: Math.floor(process.uptime()) });
@@ -60,6 +57,13 @@ app.get('/health', async (req, res) => {
     res.status(503).json({ success: false, status: 'degraded', db: 'unreachable', message: error.message });
   }
 });
+
+app.use(clerkMiddleware({
+  publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+  secretKey: process.env.CLERK_SECRET_KEY
+}));
+
+app.use(apiLimiter);
 
 app.use('/api/agent', agentRouter);
 app.use('/api/ai', aiRouter);
@@ -91,7 +95,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 
-const server = app.listen(PORT, () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server is running on port ${PORT}`);
 });
 

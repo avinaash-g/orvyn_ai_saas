@@ -1,21 +1,73 @@
 import express from 'express';
-import { getAuth } from '@clerk/express';
+import multer from 'multer';
+import { getAuth, clerkClient } from '@clerk/express';
 import sql from '../configs/db.js';
 import { v2 as cloudinary } from 'cloudinary';
 import { AI, getActiveModel } from '../configs/aiClient.js';
 import {
   generateArticle,
+  generateBlogTitle,
   generateCode,
   generateImage,
-  generateReadme
+  generateReadme,
+  removeImageBackground,
+  removeImageObject,
+  resumeReview
 } from '../controllers/aiController.js';
 
 const aiRouter = express.Router();
+const upload = multer({ dest: 'uploads/' });
 
+const attachUserContext = async (req, res, next) => {
+  try {
+    const authData = getAuth(req);
+    const userId = authData?.userId;
+
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Unauthorized. Please sign in.' });
+    }
+
+    req.userId = userId;
+
+    const hasPremiumClaim =
+      typeof authData.has === 'function' &&
+      (authData.has({ plan: 'premium' }) || authData.has({ plan: 'pro' }));
+
+    if (hasPremiumClaim) {
+      req.plan = 'premium';
+      req.free_usage = 0;
+      return next();
+    }
+
+    const user = await clerkClient.users.getUser(userId);
+    const metaPlan =
+      user?.privateMetadata?.plan ||
+      user?.publicMetadata?.plan ||
+      'free';
+
+    req.plan = metaPlan;
+    req.free_usage = Number(user?.privateMetadata?.free_usage) || 0;
+    return next();
+  } catch (error) {
+    console.error('Auth Middleware Error:', error.message);
+    return res.status(401).json({ success: false, message: 'Authentication failed.' });
+  }
+};
+
+// Web Studio Routes
+aiRouter.post('/generate-article', attachUserContext, generateArticle);
+aiRouter.post('/generate-blog-title', attachUserContext, generateBlogTitle);
+aiRouter.post('/generate-code', attachUserContext, generateCode);
+aiRouter.post('/generate-readme', attachUserContext, generateReadme);
+aiRouter.post('/generate-image', attachUserContext, generateImage);
+aiRouter.post('/remove-image-background', attachUserContext, upload.single('image'), removeImageBackground);
+aiRouter.post('/remove-image-object', attachUserContext, upload.single('image'), removeImageObject);
+aiRouter.post('/resume-review', attachUserContext, upload.single('resume'), resumeReview);
+
+// Browser Extension Gateway Route
 aiRouter.post('/extension-run', async (req, res) => {
   try {
     const { prompt, tool, imageUrl } = req.body;
-
 
     const authData = getAuth(req);
     let userId = authData?.userId;
@@ -30,12 +82,10 @@ aiRouter.post('/extension-run', async (req, res) => {
       userId = existingUser?.[0]?.user_id || 'user_companion_guest';
     }
 
-
     req.userId = userId;
     req.plan = 'premium';
     req.free_usage = 0;
     req.creationSource = 'extension';
-
 
     if (tool === 'remove-bg') {
       if (!imageUrl) {
@@ -59,11 +109,9 @@ aiRouter.post('/extension-run', async (req, res) => {
       return res.json({ success: true, content: secureUrl });
     }
 
-
     if (!prompt || !String(prompt).trim()) {
       return res.status(400).json({ success: false, message: 'Prompt is required.' });
     }
-
 
     if (tool === 'ats-keywords') {
       const jobDescription = String(prompt).trim();
@@ -105,7 +153,6 @@ Format your response strictly in clean Markdown with the following sections:
       return res.json({ success: true, content });
     }
 
-
     if (tool === 'readme') {
       const { projectName, description, techStack } = req.body;
       req.body.projectName = projectName || 'Active Repository';
@@ -114,7 +161,6 @@ Format your response strictly in clean Markdown with the following sections:
       req.creationSource = 'extension';
       return generateReadme(req, res);
     }
-
 
     if (tool === 'audit') {
       return generateCode(req, res);
