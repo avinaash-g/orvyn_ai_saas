@@ -1,11 +1,13 @@
 /*global chrome*/
 
+const API_BASE_URL = "https://orvyn-ai-saas.onrender.com";
 
 let hostElement = document.getElementById("orvynai-companion-host");
 if (!hostElement) {
   hostElement = document.createElement("div");
   hostElement.id = "orvynai-companion-host";
-  hostElement.style.cssText = "all: initial; position: absolute; z-index: 2147483647;";
+  hostElement.style.cssText =
+    "all: initial; position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 2147483647; pointer-events: none;";
   document.documentElement.appendChild(hostElement);
 }
 
@@ -14,7 +16,6 @@ const shadowRoot = hostElement.shadowRoot || hostElement.attachShadow({ mode: "o
 let activePanel = null;
 let currentSelection = "";
 let lastFocusedInput = null;
-
 
 document.addEventListener("focusin", (e) => {
   const target = e.target;
@@ -35,7 +36,8 @@ const SHADOW_STYLES = `
   }
 
   .trigger-bubble {
-    position: absolute;
+    position: fixed;
+    pointer-events: auto;
     background: #0f172a;
     color: #38bdf8;
     padding: 6px 14px;
@@ -55,6 +57,7 @@ const SHADOW_STYLES = `
 
   .context-pill-trigger {
     position: fixed;
+    pointer-events: auto;
     bottom: 24px;
     right: 24px;
     background: linear-gradient(135deg, #090d16, #0f172a);
@@ -79,6 +82,7 @@ const SHADOW_STYLES = `
 
   .agent-panel {
     position: fixed;
+    pointer-events: auto;
     width: 420px;
     max-height: 85vh;
     background: #0f172a;
@@ -236,7 +240,6 @@ function detectContentType(text) {
   return codeIndicators.filter((r) => r.test(trimmed)).length >= 2 ? "audit" : "summarize";
 }
 
-
 function getGitHubRepoContext() {
   if (window.location.hostname !== "github.com") return null;
   const pathParts = window.location.pathname.split("/").filter(Boolean);
@@ -255,7 +258,6 @@ function getGitHubRepoContext() {
 
   return { repoName, description, languages };
 }
-
 
 function getJobPostingContext() {
   const host = window.location.hostname;
@@ -279,7 +281,6 @@ function getJobPostingContext() {
   }
   return null;
 }
-
 
 function checkAndInjectContextPills() {
   const repoData = getGitHubRepoContext();
@@ -313,38 +314,41 @@ function checkAndInjectContextPills() {
 
 checkAndInjectContextPills();
 
-
 document.addEventListener("mouseup", (event) => {
-  const selectedText = window.getSelection().toString().trim();
-  const existingBubble = shadowRoot.getElementById("orvynai-floating-trigger");
+  setTimeout(() => {
+    const selectedText = window.getSelection().toString().trim();
+    const existingBubble = shadowRoot.getElementById("orvynai-floating-trigger");
 
-  if (!selectedText) {
+    if (!selectedText) {
+      if (existingBubble) existingBubble.remove();
+      currentSelection = "";
+      return;
+    }
+
+    currentSelection = selectedText;
     if (existingBubble) existingBubble.remove();
-    currentSelection = "";
-    return;
-  }
 
-  currentSelection = selectedText;
-  if (existingBubble) existingBubble.remove();
+    const bubble = document.createElement("div");
+    bubble.id = "orvynai-floating-trigger";
+    bubble.className = "trigger-bubble";
+    bubble.innerText = "✨ OrvynAI";
 
-  const bubble = document.createElement("div");
-  bubble.id = "orvynai-floating-trigger";
-  bubble.className = "trigger-bubble";
-  bubble.innerText = "✨ OrvynAI";
-  bubble.style.left = `${event.pageX + 12}px`;
-  bubble.style.top = `${Math.max(0, event.pageY - 40)}px`;
+    const posX = Math.min(window.innerWidth - 110, Math.max(8, event.clientX + 12));
+    const posY = Math.max(8, event.clientY - 40);
+    bubble.style.left = `${posX}px`;
+    bubble.style.top = `${posY}px`;
 
-  bubble.addEventListener("mousedown", (e) => e.stopPropagation());
-  bubble.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const textToAnalyze = currentSelection || window.getSelection().toString().trim();
-    bubble.remove();
-    openOrvynAIPanel(textToAnalyze);
-  });
+    bubble.addEventListener("mousedown", (e) => e.stopPropagation());
+    bubble.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const textToAnalyze = currentSelection || window.getSelection().toString().trim();
+      bubble.remove();
+      openOrvynAIPanel(textToAnalyze);
+    });
 
-  shadowRoot.appendChild(bubble);
+    shadowRoot.appendChild(bubble);
+  }, 10);
 });
-
 
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.type === "TRIGGER_PANEL_KEYBOARD") {
@@ -369,7 +373,7 @@ chrome.runtime.onMessage.addListener((msg) => {
     chrome.runtime.sendMessage(
       {
         type: "ORVYNAI_API",
-        endpoint: "http://localhost:3000/api/ai/extension-run",
+        endpoint: `${API_BASE_URL}/api/ai/extension-run`,
         tool: "remove-bg",
         imageUrl: msg.imageUrl
       },
@@ -415,7 +419,6 @@ function openOrvynAIPanel(initialText, forcedTool = null) {
       <button id="close-btn" style="background:transparent; border:none; color:#94a3b8; font-size:16px; cursor:pointer;">✕</button>
     </div>
 
-    <!-- 6 Tabs: Summary, Explain, Audit, Article, README, and ATS -->
     <div class="tab-grid">
       <button class="tab-btn" data-tool="summarize">Summary</button>
       <button class="tab-btn" data-tool="explain">Explain</button>
@@ -438,7 +441,6 @@ function openOrvynAIPanel(initialText, forcedTool = null) {
   activePanel = panel;
 
   panel.addEventListener("mousedown", (e) => e.stopPropagation());
-
 
   const dragHandle = panel.querySelector("#panel-drag-handle");
   let isDragging = false;
@@ -489,7 +491,6 @@ function openOrvynAIPanel(initialText, forcedTool = null) {
     panel.remove();
     activePanel = null;
   });
-
 
   const renderActionBar = (rawText) => {
     actionBarSlot.innerHTML = "";
@@ -561,13 +562,18 @@ function openOrvynAIPanel(initialText, forcedTool = null) {
     actionBarSlot.innerHTML = "";
 
     try {
-      const endpoint = "http://localhost:3000/api/ai/extension-run";
+      if (!chrome.runtime?.id) {
+        throw new Error("Extension updated—refresh this page (F5) to reconnect.");
+      }
+
+      const endpoint = `${API_BASE_URL}/api/ai/extension-run`;
       let payload = { prompt: promptText, tool: currentTool };
 
       if (currentTool === "readme") {
         const repoContext = getGitHubRepoContext();
         payload = {
           tool: "readme",
+          prompt: promptText,
           projectName: repoContext?.repoName || "Project",
           description: repoContext?.description || promptText,
           techStack: repoContext?.languages || "JavaScript, React, Node.js"
